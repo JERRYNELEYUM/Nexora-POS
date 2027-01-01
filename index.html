@@ -1874,15 +1874,15 @@ function renderSales(){
     <div class="card">
       <div class="card-head" style="flex-wrap:wrap;gap:10px;">
         <div class="search-box" style="width:240px;">${ICONS.search}<input type="text" placeholder="Search by receipt #..." value="${salesSearch}" oninput="salesSearch=this.value;renderSalesTable();"></div>
-        <select id="sales-date-filter" onchange="salesDateFilter=this.value;renderSalesTable();" style="padding:8px 12px;border:1.5px solid var(--line);border-radius:8px;font-size:13px;">
+        <select id="sales-date-filter" onchange="salesDateFilter=this.value;renderSales();" style="padding:8px 12px;border:1.5px solid var(--line);border-radius:8px;font-size:13px;">
           <option value="today" ${salesDateFilter==='today'?'selected':''}>Today</option>
           <option value="week" ${salesDateFilter==='week'?'selected':''}>Last 7 Days</option>
           <option value="month" ${salesDateFilter==='month'?'selected':''}>Last 30 Days</option>
           <option value="custom" ${salesDateFilter==='custom'?'selected':''}>Custom Range</option>
           <option value="all" ${salesDateFilter==='all'?'selected':''}>All Time</option>
         </select>
-        <label id="sales-custom-from-label" style="display:${salesDateFilter==='custom'?'block':'none'};font-size:12px;color:var(--ink-dim);">From <input type="date" value="${salesCustomFrom}" onchange="salesCustomFrom=this.value;renderSalesTable();" style="padding:8px;border:1.5px solid var(--line);border-radius:8px;font-size:13px;"></label>
-        <label id="sales-custom-to-label" style="display:${salesDateFilter==='custom'?'block':'none'};font-size:12px;color:var(--ink-dim);">To <input type="date" value="${salesCustomTo}" onchange="salesCustomTo=this.value;renderSalesTable();" style="padding:8px;border:1.5px solid var(--line);border-radius:8px;font-size:13px;"></label>
+        <label id="sales-custom-from-label" style="display:${salesDateFilter==='custom'?'block':'none'};font-size:12px;color:var(--ink-dim);">From <input type="date" value="${salesCustomFrom}" onchange="salesCustomFrom=this.value;renderSales();" style="padding:8px;border:1.5px solid var(--line);border-radius:8px;font-size:13px;"></label>
+        <label id="sales-custom-to-label" style="display:${salesDateFilter==='custom'?'block':'none'};font-size:12px;color:var(--ink-dim);">To <input type="date" value="${salesCustomTo}" onchange="salesCustomTo=this.value;renderSales();" style="padding:8px;border:1.5px solid var(--line);border-radius:8px;font-size:13px;"></label>
         <select id="sales-status-filter" onchange="salesStatusFilter=this.value;renderSalesTable();" style="padding:8px 12px;border:1.5px solid var(--line);border-radius:8px;font-size:13px;">
           <option value="all" ${salesStatusFilter==='all'?'selected':''}>All Payment Statuses</option><option value="paid" ${salesStatusFilter==='paid'?'selected':''}>Paid / Completed</option><option value="partial" ${salesStatusFilter==='partial'?'selected':''}>Partially Paid</option><option value="credit" ${salesStatusFilter==='credit'?'selected':''}>On Credit</option><option value="voided" ${salesStatusFilter==='voided'?'selected':''}>Voided</option>
         </select>
@@ -2858,15 +2858,15 @@ function renderExpenses(){
             ${DB.expenseCategories.map(c=>`<option ${expenseFilter.category===c?'selected':''}>${c}</option>`).join('')}
           </select>
           <select onchange="expenseFilter.status=this.value;renderExpenseTable();" style="padding:8px 12px;border:1.5px solid var(--line);border-radius:8px;font-size:13px;"><option value="all" ${expenseFilter.status==='all'?'selected':''}>All Payment Statuses</option><option value="active" ${expenseFilter.status==='active'?'selected':''}>Active</option><option value="voided" ${expenseFilter.status==='voided'?'selected':''}>Voided</option></select>
-          <select onchange="expenseFilter.period=this.value;renderExpenseTable();" style="padding:8px 12px;border:1.5px solid var(--line);border-radius:8px;font-size:13px;">
+          <select onchange="expenseFilter.period=this.value;renderExpenses();" style="padding:8px 12px;border:1.5px solid var(--line);border-radius:8px;font-size:13px;">
             <option value="all" ${expenseFilter.period==='all'?'selected':''}>All Time</option>
             <option value="today" ${expenseFilter.period==='today'?'selected':''}>Today</option>
             <option value="week" ${expenseFilter.period==='week'?'selected':''}>Last 7 Days</option>
             <option value="month" ${expenseFilter.period==='month'?'selected':''}>Last 30 Days</option>
             <option value="custom" ${expenseFilter.period==='custom'?'selected':''}>Custom Range</option>
           </select>
-          <label style="display:${expenseFilter.period==='custom'?'block':'none'};font-size:12px;color:var(--ink-dim);">From <input type="date" value="${expenseFilter.from}" onchange="expenseFilter.from=this.value;renderExpenseTable();" style="padding:8px;border:1.5px solid var(--line);border-radius:8px;font-size:13px;"></label>
-          <label style="display:${expenseFilter.period==='custom'?'block':'none'};font-size:12px;color:var(--ink-dim);">To <input type="date" value="${expenseFilter.to}" onchange="expenseFilter.to=this.value;renderExpenseTable();" style="padding:8px;border:1.5px solid var(--line);border-radius:8px;font-size:13px;"></label>
+          <label style="display:${expenseFilter.period==='custom'?'block':'none'};font-size:12px;color:var(--ink-dim);">From <input type="date" value="${expenseFilter.from}" onchange="expenseFilter.from=this.value;renderExpenses();" style="padding:8px;border:1.5px solid var(--line);border-radius:8px;font-size:13px;"></label>
+          <label style="display:${expenseFilter.period==='custom'?'block':'none'};font-size:12px;color:var(--ink-dim);">To <input type="date" value="${expenseFilter.to}" onchange="expenseFilter.to=this.value;renderExpenses();" style="padding:8px;border:1.5px solid var(--line);border-radius:8px;font-size:13px;"></label>
         </div>
         <button class="btn btn-teal" onclick="openExpenseModal()">${ICONS.plus} Record Expense</button>
       </div>
