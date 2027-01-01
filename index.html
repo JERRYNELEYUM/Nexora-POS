@@ -1860,7 +1860,13 @@ function renderDashboard(){
    ============================================================ */
 let salesSearch = '';
 let salesDateFilter = 'today';
+let salesCustomFrom = (() => { const d = new Date(); d.setDate(d.getDate()-6); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); })();
+let salesCustomTo = todayLocalISO();
 let salesStatusFilter = 'all';
+function posDateInput(ts){
+  const d = new Date(ts);
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
 
 function renderSales(){
   const view = document.getElementById('view');
@@ -1872,8 +1878,11 @@ function renderSales(){
           <option value="today" ${salesDateFilter==='today'?'selected':''}>Today</option>
           <option value="week" ${salesDateFilter==='week'?'selected':''}>Last 7 Days</option>
           <option value="month" ${salesDateFilter==='month'?'selected':''}>Last 30 Days</option>
+          <option value="custom" ${salesDateFilter==='custom'?'selected':''}>Custom Range</option>
           <option value="all" ${salesDateFilter==='all'?'selected':''}>All Time</option>
         </select>
+        <label id="sales-custom-from-label" style="display:${salesDateFilter==='custom'?'block':'none'};font-size:12px;color:var(--ink-dim);">From <input type="date" value="${salesCustomFrom}" onchange="salesCustomFrom=this.value;renderSalesTable();" style="padding:8px;border:1.5px solid var(--line);border-radius:8px;font-size:13px;"></label>
+        <label id="sales-custom-to-label" style="display:${salesDateFilter==='custom'?'block':'none'};font-size:12px;color:var(--ink-dim);">To <input type="date" value="${salesCustomTo}" onchange="salesCustomTo=this.value;renderSalesTable();" style="padding:8px;border:1.5px solid var(--line);border-radius:8px;font-size:13px;"></label>
         <select id="sales-status-filter" onchange="salesStatusFilter=this.value;renderSalesTable();" style="padding:8px 12px;border:1.5px solid var(--line);border-radius:8px;font-size:13px;">
           <option value="all" ${salesStatusFilter==='all'?'selected':''}>All Payment Statuses</option><option value="paid" ${salesStatusFilter==='paid'?'selected':''}>Paid / Completed</option><option value="partial" ${salesStatusFilter==='partial'?'selected':''}>Partially Paid</option><option value="credit" ${salesStatusFilter==='credit'?'selected':''}>On Credit</option><option value="voided" ${salesStatusFilter==='voided'?'selected':''}>Voided</option>
         </select>
@@ -1889,6 +1898,10 @@ function renderSalesTable(){
   const cutoffs = {today:0, week:7*24*60*60*1000, month:30*24*60*60*1000, all:Infinity};
   let list = [...DB.sales].sort((a,b)=>saleDisplayTime(b)-saleDisplayTime(a));
   if(salesDateFilter==='today') list = list.filter(s=>isToday(saleDisplayTime(s)));
+  else if(salesDateFilter==='custom') {
+    if(!salesCustomFrom || !salesCustomTo || salesCustomFrom>salesCustomTo) list = [];
+    else list = list.filter(s=>{ const day=posDateInput(saleDisplayTime(s)); return day>=salesCustomFrom && day<=salesCustomTo; });
+  }
   else if(salesDateFilter!=='all') list = list.filter(s=>now-saleDisplayTime(s)<=cutoffs[salesDateFilter]);
   if(salesSearch.trim()) list = list.filter(s=>s.id.toLowerCase().includes(salesSearch.trim().toLowerCase()));
   if(salesStatusFilter!=='all') list = list.filter(s=>{
@@ -2809,7 +2822,7 @@ function viewSalaryPayment(id){
 /* ============================================================
    EXPENSES ("SPENDING") MODULE
    ============================================================ */
-let expenseFilter = { category:'', search:'', status:'all' };
+let expenseFilter = { category:'', search:'', status:'all', period:'all', from:(()=>{const d=new Date();d.setDate(d.getDate()-6);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');})(), to:todayLocalISO() };
 let supplierPaymentFilter = { search:'', status:'all' };
 let payrollPaymentFilter = 'all';
 
@@ -2845,6 +2858,15 @@ function renderExpenses(){
             ${DB.expenseCategories.map(c=>`<option ${expenseFilter.category===c?'selected':''}>${c}</option>`).join('')}
           </select>
           <select onchange="expenseFilter.status=this.value;renderExpenseTable();" style="padding:8px 12px;border:1.5px solid var(--line);border-radius:8px;font-size:13px;"><option value="all" ${expenseFilter.status==='all'?'selected':''}>All Payment Statuses</option><option value="active" ${expenseFilter.status==='active'?'selected':''}>Active</option><option value="voided" ${expenseFilter.status==='voided'?'selected':''}>Voided</option></select>
+          <select onchange="expenseFilter.period=this.value;renderExpenseTable();" style="padding:8px 12px;border:1.5px solid var(--line);border-radius:8px;font-size:13px;">
+            <option value="all" ${expenseFilter.period==='all'?'selected':''}>All Time</option>
+            <option value="today" ${expenseFilter.period==='today'?'selected':''}>Today</option>
+            <option value="week" ${expenseFilter.period==='week'?'selected':''}>Last 7 Days</option>
+            <option value="month" ${expenseFilter.period==='month'?'selected':''}>Last 30 Days</option>
+            <option value="custom" ${expenseFilter.period==='custom'?'selected':''}>Custom Range</option>
+          </select>
+          <label style="display:${expenseFilter.period==='custom'?'block':'none'};font-size:12px;color:var(--ink-dim);">From <input type="date" value="${expenseFilter.from}" onchange="expenseFilter.from=this.value;renderExpenseTable();" style="padding:8px;border:1.5px solid var(--line);border-radius:8px;font-size:13px;"></label>
+          <label style="display:${expenseFilter.period==='custom'?'block':'none'};font-size:12px;color:var(--ink-dim);">To <input type="date" value="${expenseFilter.to}" onchange="expenseFilter.to=this.value;renderExpenseTable();" style="padding:8px;border:1.5px solid var(--line);border-radius:8px;font-size:13px;"></label>
         </div>
         <button class="btn btn-teal" onclick="openExpenseModal()">${ICONS.plus} Record Expense</button>
       </div>
@@ -2856,6 +2878,14 @@ function renderExpenses(){
 function renderExpenseTable(){
   const wrap = document.getElementById('expense-table-wrap');
   let list = [...DB.expenses].sort((a,b)=>recordTime(b)-recordTime(a) || b.createdAt-a.createdAt).filter(e=>{
+    const day = e.date || posDateInput(e.createdAt);
+    if(expenseFilter.period==='today' && day!==todayLocalISO()) return false;
+    if(expenseFilter.period==='week' && (Date.now()-recordTime(e)>7*24*60*60*1000 || recordTime(e)>Date.now())) return false;
+    if(expenseFilter.period==='month' && (Date.now()-recordTime(e)>30*24*60*60*1000 || recordTime(e)>Date.now())) return false;
+    if(expenseFilter.period==='custom') {
+      if(!expenseFilter.from || !expenseFilter.to || expenseFilter.from>expenseFilter.to) return false;
+      if(day<expenseFilter.from || day>expenseFilter.to) return false;
+    }
     if(expenseFilter.category && e.category!==expenseFilter.category) return false;
     if(expenseFilter.status==='active' && e.voided) return false;
     if(expenseFilter.status==='voided' && !e.voided) return false;
